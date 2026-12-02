@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="chart-base.css"><body>
+<div class="brand">NEWS THE HILL</div>
+<div class="hd"><p class="k"><i></i>계란값의 역설</p>
+<h1>농장 값은 내렸는데<br>마트 계란은 올랐다</h1>
+<p class="dek">계란 30개 기준 가격, 1년 전과 올해 11월 비교.<br>산지는 특란 10개 가격(11월 중순)을 30개로 단순 환산.</p></div>
+<svg class="chart" width="1200" height="440" id="c"></svg>
+<div class="foot"><span>자료: 한국농촌경제연구원·aT(2026년 11월 25일 보도 기준)</span><span>그래픽=뉴스더힐</span></div>
+<script>
+const g=[["산지 (농장 출하)",5382,4983,"-7.4%",'#2F5E35'],["소매 (마트 매대)",6650,7068,"+6.3%",'#B5281F']];
+const s=document.getElementById('c'),X0=330,X1=900,x=v=>X0+v/8000*(X1-X0);let h='';
+g.forEach(([n,a,b,p,col],i)=>{const y=80+i*180;
+ h+=`<text x="64" y="${y+40}" font-size="27" font-weight="900" fill="#1F211C">${n}</text>`;
+ h+=`<text x="${X0-16}" y="${y+8}" text-anchor="end" font-size="18" fill="#3d4437">1년 전</text>`;
+ h+=`<line x1="${X0}" y1="${y}" x2="${x(a)}" y2="${y}" stroke="#1F211C" stroke-opacity=".22" stroke-width="22" stroke-linecap="round"/>`;
+ h+=`<text x="${x(a)+20}" y="${y+9}" font-size="24" font-weight="700" fill="#3d4437">${a.toLocaleString()}원</text>`;
+ h+=`<text x="${X0-16}" y="${y+68}" text-anchor="end" font-size="18" fill="#1F211C" font-weight="700">올해 11월</text>`;
+ h+=`<line x1="${X0}" y1="${y+60}" x2="${x(b)}" y2="${y+60}" stroke="${col}" stroke-width="22" stroke-linecap="round"/>`;
+ h+=`<text x="${x(b)+20}" y="${y+70}" font-size="28" font-weight="900" fill="${col}">${b.toLocaleString()}원</text>`;
+ h+=`<text x="1136" y="${y+50}" text-anchor="end" font-size="40" font-weight="900" fill="${col}">${p}</text>`;
+});
+s.innerHTML=h;
+</script></body>
