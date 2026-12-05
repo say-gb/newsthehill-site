@@ -31,3 +31,7 @@ time: HH:MM
 ## 1회 준비 현황
 - 인터뷰이: 천계선 님(표기 확인 필요), 컨셉 '주부에서 개발자로 — 경단녀의 희망', 얼굴 비공개(컴퓨터·아이들 밥상 사진).
 - 질문지(Claude 문서): https://claude.ai/artifact/JHhtYKLNS5b6pkcd2sHVhs
+
+## 인터뷰 세부 코너 (2026-12-05 확장, 브랜드형 이름 + 쉬운 부제)
+버튼: 전체 · 골목의 얼굴(sogong, 소상공인) · 밭에서 만난 사람(nongsik, 농식품 현장) · 식탁 뒤의 사람들(yutong, 유통 현장) · 두 번째 출발(restart, 도전·전환) · 힐토크(hilltalk, 전문가·리더 대담).
+front matter `series:`에 브랜드 이름·쉬운 이름·slug 아무거나. 기존: 송파 관장·병원장, 더바이어·여성동아 → hilltalk.
