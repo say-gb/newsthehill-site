@@ -140,14 +140,15 @@
     var out = [], y = blank.el ? blank.y : blank.y + GAP, used = {};
     for (var i = 0; i < cands.length; i++) {
       var c = cands[i];
-      if (used[c.b.id] || window.__bfUsed[c.b.id] || y + c.h > blank.y + blank.h) continue;
+      var adv = c.b.advertiser || c.b.id;   // 12/05 교수님 "낭만클럽 광고 한 화면에 1개": 한 페이지에 광고주마다 한 칸만(같은 광고주 배너는 그 칸에서 번갈아 노출)
+      if (used[c.b.id] || window.__bfUsed[c.b.id] || window.__bfAdv[adv] || y + c.h > blank.y + blank.h) continue;
       if (blank.el && out.length) break;
       if (blank.el && (c.w !== blank.w || c.h !== blank.h)) continue;   // 예약칸은 크기 정확히 일치
       var mw = document.querySelector("main.wrap");
       var bx = (state.merged && blank.side === "right" && mw) ? mw.getBoundingClientRect().right + scrollX + GAP   // 병합 줄기는 본문 칸 바로 옆(오른쪽 끝이 머리 영역 검색창 끝과 맞음)
         : blank.x + (blank.w - c.w) / 2;
       out.push({ x: bx, y: y, c: c, el: blank.el, rest: cands.filter(function (o) { return o !== c; }) });
-      used[c.b.id] = 1; window.__bfUsed[c.b.id] = 1; y += c.h + GAP * 2;
+      used[c.b.id] = 1; window.__bfUsed[c.b.id] = 1; window.__bfAdv[adv] = 1; y += c.h + GAP * 2;
     }
     return out;
   }
@@ -162,7 +163,7 @@
     fill(a, slot.c);
     document.body.appendChild(a);
     // 후보가 더 있으면 일정 시간마다 순차 표시(로테이션)
-    var pool = [slot.c].concat(slot.rest.filter(function (o) { return o.w === slot.c.w && o.h === slot.c.h; }));
+    var pool = [slot.c].concat(slot.rest.filter(function (o) { return o.w === slot.c.w && o.h === slot.c.h && (o.b.advertiser || o.b.id) === (slot.c.b.advertiser || slot.c.b.id); }));
     var entry = { id: slot.c.b.id, x: Math.round(slot.x), y: Math.round(slot.y), w: slot.c.w, h: slot.c.h, score: +slot.c.score.toFixed(3) };
     state.placed.push(entry);
     if (pool.length > 1) timers.push(setInterval(function () {
@@ -203,7 +204,7 @@
   function run() {
     reset();
     if (closed || !cfg) { hideEmptySlots(); return; }
-    window.__bfUsed = {};
+    window.__bfUsed = {}; window.__bfAdv = {};
     var narrow = window.innerWidth < 1024;                    // 모바일: 여백 줄기 없음 → 본문 예약칸만
     var blanks = scan(measure());
     if (narrow) blanks = blanks.filter(function (b) { return b.el; });
@@ -213,7 +214,8 @@
         .map(function (b) { if (b.side === "right") { b.w = Math.min(b.w, state.merged.strip); b.small = b.w < (cfg.min_blank || { w: 120 }).w; } return b; });
     }
     state.blanks = blanks;
-    blanks.filter(function (b) { return !b.small; }).sort(function (a, b) { return (b.el ? 1 : 0) - (a.el ? 1 : 0); }).forEach(function (b) {
+    // PC는 옆 줄기(첫 화면 오른쪽)를 먼저 채우고, 모바일은 본문 예약칸만 — 낭만클럽이 첫 화면에 한 번만 보이게(12/05)
+    blanks.filter(function (b) { return !b.small; }).sort(function (a, b) { return (a.el ? 1 : 0) - (b.el ? 1 : 0); }).forEach(function (b) {
       split(b, candidates(b)).forEach(function (s) { slots.push(render(s)); });
     });
     if (DEBUG) blanks.forEach(function (b) {
@@ -222,6 +224,17 @@
       document.body.appendChild(d); slots.push(d);
     });
     hideEmptySlots();
+    // 12/05: 빈 예약칸이 숨겨지면 본문이 짧아진다 → 바닥글을 넘는 옆 줄기 광고는 뺀다
+    var ft = document.querySelector("footer");
+    if (ft) {
+      var limit = ft.getBoundingClientRect().top + scrollY - GAP;
+      slots = slots.filter(function (s) {
+        if (s.classList.contains("inline") || s.parentNode !== document.body) return true;
+        var r = s.getBoundingClientRect();
+        if (r.bottom + scrollY <= limit) return true;
+        s.remove(); return false;
+      });
+    }
     log("placed", JSON.stringify(state.placed));
   }
 
@@ -244,6 +257,7 @@
       cfg = j; run();
       window.addEventListener("resize", later);
       window.addEventListener("load", later);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);   // 12/05: 글꼴이 늦게 와서 본문 길이가 바뀌면 다시 재서 광고가 바닥글을 넘지 않게
       document.querySelectorAll("main img").forEach(function (i) { if (!i.complete) i.addEventListener("load", later, { once: true }); });
     }).catch(function (e) { log("config error", e); run(); });
   }

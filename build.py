@@ -112,6 +112,8 @@ def series_links(sec, arts=(), cur=None):
     if not tabs: return ""
     cnt = lambda k: sum(1 for a in arts if a.get("series") == k)
     allb = f'<a href="/section/{sec}/"{" class=on" if cur is None else ""}>전체</a>'
+    tabs = [(k, n) for k, n in tabs if cnt(k) or k == cur]  # 12/05 교수님: 글이 0건인 코너는 숨긴다(글이 올라오면 자동으로 다시 보임)
+    if not tabs: return ""
     return '<p class="sertabs">' + allb + "".join(f'<a href="/series/{k}/"{" class=on" if cur == k else ""}>{esc(n)} <small>{cnt(k)}</small></a>' for k, n in tabs) + "</p>"
 def clean(t): return re.sub(r"^\[[^\]]+\]\s*", "", t)
 
@@ -328,7 +330,7 @@ def make_thumbs(arts):
     tdir = DIST / "static/thumb"; tdir.mkdir(parents=True, exist_ok=True)
     for a in arts:
         m = re.search(r'<img src="(/static/[^"]+)"', a["html"])
-        src = m.group(1) if m else (COLUMN_HEADER if a["column"] else None)
+        src = a.get("thumb_img") or (m.group(1) if m else (COLUMN_HEADER if a["column"] else None))  # 12/05: thumb_img로 목록·대표 사진을 따로 지정(같은 사진이 두 기사 목록에 겹칠 때)
         if not src: continue
         a["photo"] = src
         if Image is None: a["thumb"] = src; continue
@@ -345,6 +347,11 @@ def make_thumbs(arts):
                 im = im.crop((0, top, im.width, top + h))
             im.thumbnail((480, 480)); im.save(out, quality=80)
         a["thumb"] = "/static/thumb/" + out.name
+    seen = {}
+    for a in arts:  # 칼럼 연재 그림은 원래 같은 그림을 쓰므로 빼고, 기사끼리 대표 사진이 겹치면 알려 준다
+        if a.get("photo") and not a["column"]:
+            if a["photo"] in seen: print(f"[알림] 대표 사진 중복: {a['slug']} = {seen[a['photo']]} ({a['photo']}) → front matter thumb_img로 다른 그림 지정", file=sys.stderr)
+            else: seen[a["photo"]] = a["slug"]
 
 FACES = {"kj": (0.50, 0.04, 0.96, 0.62), "hyun": (0.57, 0.10, 0.89, 0.50), "danji": (0.62, 0.06, 0.92, 0.56)}  # 연재 이미지에서 얼굴 부분(비율)
 def make_faces():
@@ -400,9 +407,7 @@ def home_selection(arts):
     for k, v in SECTIONS.items():
         if k in ("opinion", "food"): continue  # 식품·유통은 가운데 박스로(10/28)
         sa = [a for a in arts if a["section"] == k]
-        if not sa:
-            if k == "interview": blocks.append((k, v, None, []))
-            continue
+        if not sa: continue  # 12/05: 0건 섹션 칸은 첫 화면에서 숨긴다
         first = next((a for a in sa if a.get("thumb") and id(a) not in used), next((a for a in sa if id(a) not in used), sa[0]))
         others = [a for a in sa if a is not first][:3]
         blocks.append((k, v, first, others))
@@ -501,7 +506,7 @@ def build():
     items = "".join(f"<item><title>{esc(a['title'])}</title><link>{SITE}{a['url']}</link><guid>{SITE}{a['url']}</guid><pubDate>{format_datetime(a['dt'].replace(hour=9))}</pubDate><description>{esc(a['desc'])}</description></item>" for a in arts[:30])
     (DIST / "rss.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><link>{SITE}/</link><description>{TAGLINE}</description><language>ko</language>{items}</channel></rss>', encoding="utf-8")
     # sitemap
-    urls = ["/", "/about/"] + [f"/section/{k}/" for k in list(SECTIONS) + ["all"]] + [f"/series/{k}/" for k in SERIES] + [a["url"] for a in arts]
+    urls = ["/", "/about/"] + [f"/section/{k}/" for k in list(SECTIONS) + ["all"]] + [f"/series/{k}/" for k in SERIES if any(a.get("series") == k for a in arts)] + [a["url"] for a in arts]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>", encoding="utf-8")
     # 옛 사이트 주소(/Front/View?...NewsNo=…) → 새 기사 주소. GitHub Pages는 없는 주소에 404.html을 내보내므로 거기서 옮긴다.
     live = {a["slug"] for a in arts}; oldmap = {}
