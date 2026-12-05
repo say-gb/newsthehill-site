@@ -108,9 +108,10 @@ def hm(a): return a.get("display_date") or f"{a['dt']:%m.%d}" + (f"<b>{a['time']
 def secname(a): return SECTIONS[a["section"]]
 def series_links(sec, arts=(), cur=None):
     """섹션·연재 페이지 상단 코너 버튼. cur=현재 연재 slug(없으면 '전체'가 선택)."""
-    tabs = [(k, v[0]) for k, v in SERIES.items() if v[1] == sec]
-    if not tabs: return ""
     cnt = lambda k: sum(1 for a in arts if a.get("series") == k)
+    # 기사 0건 코너는 버튼을 숨긴다(교수님 2026-12-05). 지금 보고 있는 코너는 0건이어도 표시.
+    tabs = [(k, v[0]) for k, v in SERIES.items() if v[1] == sec and (cnt(k) or k == cur)]
+    if not tabs: return ""
     allb = f'<a href="/section/{sec}/"{" class=on" if cur is None else ""}>전체</a>'
     return '<p class="sertabs">' + allb + "".join(f'<a href="/series/{k}/"{" class=on" if cur == k else ""}>{esc(n)} <small>{cnt(k)}</small></a>' for k, n in tabs) + "</p>"
 def clean(t): return re.sub(r"^\[[^\]]+\]\s*", "", t)
@@ -196,6 +197,7 @@ var C={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',
 fetch('https://api.open-meteo.com/v1/forecast?latitude=37.48&longitude=127.14&current=temperature_2m,weather_code&timezone=Asia%2FSeoul').then(function(r){return r.json()}).then(function(j){var c=j.current;document.getElementById('wx').textContent='송파 '+(C[c.weather_code]||'')+' '+Math.round(c.temperature_2m)+'℃'}).catch(function(){});
 document.querySelectorAll('.fs button').forEach(function(b){b.onclick=function(){var x=document.querySelector('.body');var s=parseFloat(getComputedStyle(x).fontSize)+(b.dataset.d==='+'?1:-1);x.style.fontSize=Math.max(14,Math.min(24,s))+'px'}});
 var f=document.querySelector('.srch');if(f)f.addEventListener('submit',function(e){var i=f.querySelector('input[name=q]');if(getComputedStyle(i).display==='none'||!i.value){e.preventDefault();f.classList.add('open');i.focus()}});
+var g=document.querySelector('.gnb .wrap'),o=g&&g.querySelector('a.on');if(o&&g.scrollWidth>g.clientWidth)g.scrollLeft=o.offsetLeft-(g.clientWidth-o.offsetWidth)/2;
 var h=document.querySelector('.ham');if(h)h.onclick=function(){document.documentElement.classList.toggle('menu-open')};})();
 </script><script src="/static/js/blankfill.js" data-banners="/static/banners/banners.json" defer></script><script src="/static/js/ticker.js" defer></script>"""
 
@@ -237,10 +239,20 @@ def thumb(a, cls="th"):
 def meta_line(a):
     return f'<em class="m">{esc(a["author"])}<i>|</i>{dt(a)}</em>'
 
-def row(a, ex=True):  # 썸네일 + 제목 + 요약 + 기자·시각
+def row(a, ex=True, show_thumb=True):  # 썸네일 + 제목 + 요약 + 기자·시각
     kicker = f'<span class="okick">{esc(a["kicker"])}</span>' if a['kicker'] else ""
-    return f"""<li class="row{' nothumb' if not a.get('thumb') else ''}"><a href="{a['url']}">{thumb(a)}{kicker}<strong>{esc(a['title'])}</strong>
+    th = show_thumb and a.get('thumb')
+    return f"""<li class="row{' nothumb' if not th else ''}"><a href="{a['url']}">{thumb(a) if th else ''}{kicker}<strong>{esc(a['title'])}</strong>
 {f'<p>{esc(a["excerpt"])}</p>' if ex else ''}{meta_line(a)}</a></li>"""
+
+def rows(lst, ex=True):
+    """목록에서 같은 사진이 두 번 나오지 않게: 앞에서 이미 쓴 사진이면 그 줄은 사진 없이(교수님 2026-12-05 힐토크 사진 중복)."""
+    seen, out = set(), []
+    for a in lst:
+        src = a.get("photo") or a.get("thumb")
+        out.append(row(a, ex, show_thumb=src not in seen))
+        if src: seen.add(src)
+    return "".join(out)
 
 def tline(a):
     return f'<li><a href="{a["url"]}">{esc(a["title"])}</a></li>'
@@ -440,7 +452,7 @@ def build():
     for k, v, first, others in selected["blocks"]:
         lead = row(first) if first else f'<li class="empty"><span>{v} 기사를 준비하고 있습니다.</span></li>'
         blocks += f'<section class="sec">{boxh("■ " + v, f"/section/{k}/")}<ul class="first">{lead}</ul><ul class="tl">{"".join(tline(a) for a in others)}</ul></section>'
-    hlist = f'<section class="h-list">{boxh("뉴스", "/section/all/")}<ul class="hl">{"".join(row(a) for a in selected["hlist"])}</ul></section>'
+    hlist = f'<section class="h-list">{boxh("뉴스", "/section/all/")}<ul class="hl">{rows(selected["hlist"])}</ul></section>'
     bf, bo = selected["box_first"], selected["box_others"]
     box = ""
     if bf:
@@ -449,20 +461,20 @@ def build():
                + "".join(f'<li><a href="{a["url"]}">{thumb(a)}<span>{esc(a["title"])}</span></a></li>' for a in bo) + '</ul></section>')
     photos = selected["photos"]
     strip = f'<section class="h-photo">{boxh("포토뉴스")}<div>' + "".join(f'<a href="{a["url"]}">{thumb(a)}<span>{esc(a["title"])}</span></a>' for a in photos) + "</div></section>"
-    more = f'<section class="h-more">{boxh("뉴스 더보기", "/section/all/")}<ul class="rows">{"".join(row(a) for a in selected["more"])}</ul></section>'
+    more = f'<section class="h-more">{boxh("뉴스 더보기", "/section/all/")}<ul class="rows">{rows(selected["more"])}</ul></section>'
     body = f'<div class="home home2">{top}{latest}{colbox(arts, picked=(selected["colbox_main"], selected["colbox_others"]))}{hlist}{box}<div class="h-secs">{blocks}</div><div class="h-side">{rank(arts, picked=selected["rank_top"])}{ADSLOT}{columnists(arts, picked=selected["columnists_last"])}</div>{strip}</div>'
     write("/", page("", body, arts=arts, keywords="뉴스더힐,식품,유통,전통시장,소상공인,칼럼"))
     # ── 섹션 (+ 전체기사)
     for k, v in list(SECTIONS.items()) + [("all", "전체기사")]:
         sa = arts if k == "all" else [a for a in arts if a["section"] == k]
-        lst = "".join(row(a) for a in sa) or f'<li class="empty"><b>준비 중입니다</b><span>{v} 기사를 준비하고 있습니다. 곧 찾아뵙겠습니다.</span></li>'
+        lst = rows(sa) or f'<li class="empty"><b>준비 중입니다</b><span>{v} 기사를 준비하고 있습니다. 곧 찾아뵙겠습니다.</span></li>'
         body = f"""<div class="cols"><div class="mainc"><p class="crumb"><a href="/">홈</a> &gt; <b>{v}</b></p>
 <h1 class="sech">{v}<small>총 {len(sa)}건</small></h1>{series_links(k, arts)}<ul class="rows list">{lst}</ul></div>{sidebar(arts)}</div>"""
         write(f"/section/{k}/", page(v, body, url=f"/section/{k}/", active=k, arts=arts, keywords=f"뉴스더힐,{v}"))
     # ── 연재란 (예: 인터뷰 > 소상공인 인터뷰)
     for sk, (sname, ssec, sintro) in SERIES.items():
         sa = [a for a in arts if a.get("series") == sk]
-        lst = "".join(row(a) for a in sa) or f'<li class="empty"><b>준비 중입니다</b><span>{sname} 첫 이야기를 준비하고 있습니다. 곧 찾아뵙겠습니다.</span></li>'
+        lst = rows(sa) or f'<li class="empty"><b>준비 중입니다</b><span>{sname} 첫 이야기를 준비하고 있습니다. 곧 찾아뵙겠습니다.</span></li>'
         body = f"""<div class="cols"><div class="mainc"><p class="crumb"><a href="/">홈</a> &gt; <a href="/section/{ssec}/">{SECTIONS[ssec]}</a> &gt; <b>{sname}</b></p>
 <h1 class="sech">{sname}<small>{SERIES_SUB.get(sk, "")} · 총 {len(sa)}건</small></h1>{series_links(ssec, arts, sk)}<p class="secintro">{esc(sintro)}</p><ul class="rows list">{lst}</ul></div>{sidebar(arts)}</div>"""
         write(f"/series/{sk}/", page(sname, body, url=f"/series/{sk}/", active=ssec, arts=arts, keywords=f"뉴스더힐,{sname},{SECTIONS[ssec]}"))
@@ -488,7 +500,7 @@ def build():
 <p class="cr">저작권자 © 뉴스더힐 무단전재 및 재배포 금지</p>
 <p class="share"><a href="mailto:?subject={esc(a['title'])}&amp;body={SITE}{a['url']}">메일 공유</a></p>
 </article>
-<section class="rel">{boxh(secname(a) + " 다른 기사", f"/section/{a['section']}/")}<ul class="rows">{''.join(row(x, ex=False) for x in same)}</ul></section>
+<section class="rel">{boxh(secname(a) + " 다른 기사", f"/section/{a['section']}/")}<ul class="rows">{rows(same, ex=False)}</ul></section>
 </div>{sidebar(arts, a)}</div>
 <script type="application/ld+json">{ld}</script>"""
         write(a["url"], page(a["title"], body, desc=a["desc"], url=a["url"], image=img, active=a["section"], ogtype="article", arts=arts, keywords=kw(a)))
@@ -501,7 +513,7 @@ def build():
     items = "".join(f"<item><title>{esc(a['title'])}</title><link>{SITE}{a['url']}</link><guid>{SITE}{a['url']}</guid><pubDate>{format_datetime(a['dt'].replace(hour=9))}</pubDate><description>{esc(a['desc'])}</description></item>" for a in arts[:30])
     (DIST / "rss.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><link>{SITE}/</link><description>{TAGLINE}</description><language>ko</language>{items}</channel></rss>', encoding="utf-8")
     # sitemap
-    urls = ["/", "/about/"] + [f"/section/{k}/" for k in list(SECTIONS) + ["all"]] + [f"/series/{k}/" for k in SERIES] + [a["url"] for a in arts]
+    urls = ["/", "/about/"] + [f"/section/{k}/" for k in list(SECTIONS) + ["all"]] + [f"/series/{k}/" for k in SERIES if any(x.get("series") == k for x in arts)] + [a["url"] for a in arts]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in urls) + "</urlset>", encoding="utf-8")
     # 옛 사이트 주소(/Front/View?...NewsNo=…) → 새 기사 주소. GitHub Pages는 없는 주소에 404.html을 내보내므로 거기서 옮긴다.
     live = {a["slug"] for a in arts}; oldmap = {}
