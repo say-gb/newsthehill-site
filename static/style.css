@@ -241,3 +241,17 @@ html.menu-open .gnb .wrap{flex-wrap:wrap}
 /* 카드뉴스(세로 4:5) 본문 폭 제한(10/28) */
 .body img[src*="-cn"]{max-width:560px;width:100%;display:block;margin:0 auto}
 .body img[src*="-poster"]{max-width:480px;width:100%;display:block;margin:0 auto}
+
+/* ===== 12/05 모바일 메뉴 한 줄 가로 스크롤 (교수님 지시) — 메뉴가 두 줄로 접히지 않고 옆으로 밀어서 본다 ===== */
+@media(max-width:767px){
+.gnb .wrap,html.menu-open .gnb .wrap{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding:0 4px;
+ -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.gnb .wrap::-webkit-scrollbar{display:none}
+.gnb a{flex:0 0 auto;padding:0 14px;font-size:15px;line-height:44px;letter-spacing:-.02em;scroll-snap-align:start;text-align:left}
+.gnb a:last-child{margin-right:28px}
+}
+.gnb a:focus-visible{outline:2px solid var(--g);outline-offset:-4px}
+/* 12/05: 코너 꼭지(힐토크 등)가 붙은 목록 줄 — 사진은 왼쪽 한 칸에 두고 꼭지·제목·날짜는 모두 오른쪽 칸으로(날짜가 사진 밑에서 끊기던 문제) */
+:is(.list,.rows,.hl) .row:not(.nothumb) a:has(> .okick) > :not(.th){grid-column:2}
+:is(.list,.rows,.hl) .row:not(.nothumb) a:has(> .okick) > .th{grid-column:1;grid-row:1 / span 4}
+.row .okick{justify-self:start}
