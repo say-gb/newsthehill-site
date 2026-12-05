@@ -7,6 +7,7 @@
 1. 준비: 저장소 클론, `git fetch` 후 최신 redesign 기준으로 작업.
 2. **송파구** — docs/songpa-auto-publish.md 전체(메일 Gmail 커넥터 → **1-B 구청 누리집 보도자료·공지사항**, 사진 3-0·3-A·3-B, 라벨).
 3. **식품·유통** — docs/food-auto-publish.md + docs/canva-card.md (농식품부·식약처, 한 번에 최대 4건, 엠바고 확인).
+3-B. **공공데이터(2026-12-05 추가)** — docs/public-data-auto-publish.md 전체. 공정거래위원회 보도자료(korea.kr 경유, 회차마다 최대 2건), **이번 주 장바구니**(월요일 첫 회차, aT 가격 API), **이달의 밥상 전망**(매월 첫 주, KREI 농업관측 월보).
 4. ~~경기도~~ — **2026-11-15 교수님 "경기도껀 보지말자"로 중단.** 경기도뉴스포털은 보지 않고 보고에도 적지 않는다. 다시 하라는 지시가 있을 때만 docs/gyeonggi-auto-publish.md를 따른다.
 4-B. **칼럼니스트 원고(박현·단지팀장)** — docs/column-publish.md 6절(Gmail `(from:lnclaim@naver.com OR from:taki102@naver.com) -label:뉴스더힐-처리 newer_than:14d`, 원고 그대로, 필자 대표 이미지). 교수님 11/13 "박현 칼럼 안올라갔는데" → "응", "단지팀장것도 있자나".
 4-C. **교수님 칼럼 초안(최경집 교수의 시선)** — 2026-12-01 교수님 "오늘 내칼럼이 안들어갓는데" → "그냥 올려". `articles/`에서 `author: 최경집`이고 `draft: true`인 글 중 front matter `date`가 오늘이거나 지난 것은 확인을 기다리지 않고 `draft: true` 줄만 지워 게시한다. 본문·제목·date·time은 고치지 않는다(본문이 그 날짜 기준으로 쓰였으므로 게시일도 그대로 둔다. 12/1 교수님 선택 "11/30 날짜로 게시"). date가 미래인 초안은 그날 회차까지 둔다. 보고에 칼럼 제목 한 줄을 적는다.
@@ -22,10 +23,10 @@
 - 검증에서 판단이 서지 않는 건은 게시하지 않는다(`draft: true`로만 올리고 보고).
 
 ## 2. 보고 (한국어 존댓말, "교수님" 호칭, 짧게)
-출처별로 한 줄씩(칼럼을 올렸으면 한 줄 추가): 게시한 기사 제목·이미지 종류(제공 사진/Canva 카드/자체 카드·사진 교체 대기), 건너뛴 것과 이유. 세 출처 모두 새 자료가 없으면 "새 보도자료 없음" 한 줄.
+출처별로 한 줄씩(칼럼을 올렸으면 한 줄 추가, 공정위·장바구니·밥상 전망은 docs/public-data-auto-publish.md 5절): 게시한 기사 제목·이미지 종류(제공 사진/Canva 카드/자체 카드·사진 교체 대기), 건너뛴 것과 이유. 세 출처 모두 새 자료가 없으면 "새 보도자료 없음" 한 줄.
 
 ## 3. 클라우드에서 출처 읽는 법 (2026-10-30 확인)
-- 허용 도메인(mafra.go.kr, mfds.go.kr, korea.kr, gnews.gg.go.kr)은 교수님이 10/30 claude.ai 설정에 추가했다.
+- 허용 도메인(mafra.go.kr, mfds.go.kr, korea.kr, gnews.gg.go.kr)은 교수님이 10/30 claude.ai 설정에 추가했다. 12/5 클라우드 환경(Default)에 www.korea.kr·korea.kr·apis.data.go.kr·krei.re.kr·www.krei.re.kr·aglook.krei.re.kr 추가.
 - 11/13: gnews.gg.go.kr은 `curl`에 429(요청 제한)가 돌아왔다. 우회(헤더 바꾸기 등)는 하지 않는다.
 - 그래도 클라우드 `curl`로는 mafra.go.kr·mfds.go.kr·gnews.gg.go.kr 접속이 끊긴다(connection reset). **korea.kr은 된다.**
 - 식품·유통: 정책브리핑 목록 `https://www.korea.kr/briefing/pressReleaseList.do?pageIndex=N`(1~12쪽)에서 농식품부·식약처 글을 고르고, 글 페이지의 `/common/download.do?fileId=…&tblKey=GMN`로 PDF를 받아 `pdftotext -layout`으로 읽는다. 농식품부 사진 zip도 같은 방법으로 받는다. PDF 첫 줄 보도시점(엠바고) 확인.
