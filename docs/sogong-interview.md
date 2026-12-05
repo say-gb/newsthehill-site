@@ -31,3 +31,7 @@ time: HH:MM
 ## 1회 준비 현황
 - 인터뷰이: 천계선 님(표기 확인 필요), 컨셉 '주부에서 개발자로 — 경단녀의 희망', 얼굴 비공개(컴퓨터·아이들 밥상 사진).
 - 질문지(Claude 문서): https://claude.ai/artifact/JHhtYKLNS5b6pkcd2sHVhs
+
+## 인터뷰 세부 코너 (2026-12-05 확장)
+인터뷰 섹션 상단 버튼: 전체 · 소상공인 인터뷰(sogong) · 동네 사람들(dongne) · 농식품 현장(nongsik) · 유통 현장(yutong) · 전문가의 시선(expert).
+front matter `series:`에 이름 또는 slug를 쓴다. 기존 기사: 송파 관장·병원장 → dongne, 더바이어·여성동아 → expert.
