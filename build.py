@@ -26,8 +26,10 @@ SERIES = {  # slug: (이름, 소속 섹션, 소개) — 기사 front matter에 `
     "yutong": ("식탁 뒤의 사람들", "interview", "먹거리가 식탁에 오기까지. 바이어·MD·식자재 유통·물류 현장에서 가격과 표시, 선택의 이면을 묻습니다."),
     "restart": ("두 번째 출발", "interview", "다시 시작한 사람들. 경력 전환, 1인 창업, 늦깎이 도전의 과정을 숨김없이 묻습니다."),
     "hilltalk": ("힐토크", "interview", "언덕 위에서 나눈 긴 대화. 전문가·기관장과 식품·유통·지역의 내일을 이야기합니다."),
+    "basket": ("이번 주 장바구니", "food", "매주 월요일, aT가 조사한 쌀·채소·과일·고기·달걀 소매가격을 1주 전·1년 전과 견줘 봅니다."),
+    "outlook": ("이달의 밥상 전망", "food", "매달 첫 주, 한국농촌경제연구원 농업관측이 내다본 이달의 출하량과 가격 흐름을 정리합니다."),
 }
-SERIES_SUB = {"sogong": "소상공인 인터뷰", "nongsik": "농식품 현장", "yutong": "유통 현장", "restart": "도전·전환 인터뷰", "hilltalk": "전문가·리더 대담"}  # 쉬운 이름
+SERIES_SUB = {"sogong": "소상공인 인터뷰", "nongsik": "농식품 현장", "yutong": "유통 현장", "restart": "도전·전환 인터뷰", "hilltalk": "전문가·리더 대담", "basket": "주간 물가", "outlook": "월간 농산물 전망"}  # 쉬운 이름
 SERIES_BY_NAME = {**{v[0]: k for k, v in SERIES.items()}, **{v: k for k, v in SERIES_SUB.items()}}
 COLUMN_HEADER = "/static/column-header-sisun.jpg"
 
@@ -108,9 +110,10 @@ def hm(a): return a.get("display_date") or f"{a['dt']:%m.%d}" + (f"<b>{a['time']
 def secname(a): return SECTIONS[a["section"]]
 def series_links(sec, arts=(), cur=None):
     """섹션·연재 페이지 상단 코너 버튼. cur=현재 연재 slug(없으면 '전체'가 선택)."""
-    tabs = [(k, v[0]) for k, v in SERIES.items() if v[1] == sec]
-    if not tabs: return ""
     cnt = lambda k: sum(1 for a in arts if a.get("series") == k)
+    # 인터뷰 코너는 0건이어도 보이고, 다른 섹션 연재(장바구니 등)는 첫 기사가 나온 뒤에 보인다
+    tabs = [(k, v[0]) for k, v in SERIES.items() if v[1] == sec and (sec == "interview" or cnt(k) or cur == k)]
+    if not tabs: return ""
     allb = f'<a href="/section/{sec}/"{" class=on" if cur is None else ""}>전체</a>'
     return '<p class="sertabs">' + allb + "".join(f'<a href="/series/{k}/"{" class=on" if cur == k else ""}>{esc(n)} <small>{cnt(k)}</small></a>' for k, n in tabs) + "</p>"
 def clean(t): return re.sub(r"^\[[^\]]+\]\s*", "", t)
