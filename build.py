@@ -20,14 +20,15 @@ SECTIONS = {  # slug: 이름 (하단 탭 순서)
     "food": "식품·유통", "life": "생활·정보", "local": "사회·문화",
     "interview": "인터뷰", "opinion": "오피니언", "feature": "기획·이슈",
 }
-SERIES = {  # slug: (이름, 소속 섹션, 소개) — 기사 front matter에 `series: 소상공인 인터뷰`(또는 slug)
-    "sogong": ("소상공인 인터뷰", "interview", "가게를 지키는 사람들의 이야기. 매출보다 버텨 온 시간을, 비법보다 시행착오를 묻습니다."),
-    "dongne": ("동네 사람들", "interview", "우리 동네를 움직이는 사람들. 기관장·병원장·활동가에게 지역의 오늘과 내일을 묻습니다."),
-    "nongsik": ("농식품 현장", "interview", "밭과 공장, 연구실에서 먹거리를 만드는 사람들. 농가·농업법인·그린바이오 기업의 현장 목소리를 듣습니다."),
-    "yutong": ("유통 현장", "interview", "먹거리가 식탁에 오기까지. 바이어·MD·식자재 유통 대표에게 가격과 선택의 이면을 묻습니다."),
-    "expert": ("전문가의 시선", "interview", "식품·유통·소비 트렌드를 연구하는 전문가의 해석. 대담과 매체 인터뷰를 함께 싣습니다."),
+SERIES = {  # slug: (이름, 소속 섹션, 소개) — 기사 front matter에 `series: 골목의 얼굴`(또는 slug, 쉬운 이름)
+    "sogong": ("골목의 얼굴", "interview", "가게를 지키는 사람들의 이야기. 매출보다 버텨 온 시간을, 비법보다 시행착오를 묻습니다."),
+    "nongsik": ("밭에서 만난 사람", "interview", "밭과 공장, 연구실에서 먹거리를 만드는 사람들. 청년농·농업법인·그린바이오 기업의 현장 목소리를 듣습니다."),
+    "yutong": ("식탁 뒤의 사람들", "interview", "먹거리가 식탁에 오기까지. 바이어·MD·식자재 유통·물류 현장에서 가격과 표시, 선택의 이면을 묻습니다."),
+    "restart": ("두 번째 출발", "interview", "다시 시작한 사람들. 경력 전환, 1인 창업, 늦깎이 도전의 과정을 숨김없이 묻습니다."),
+    "hilltalk": ("힐토크", "interview", "언덕 위에서 나눈 긴 대화. 전문가·기관장과 식품·유통·지역의 내일을 이야기합니다."),
 }
-SERIES_BY_NAME = {v[0]: k for k, v in SERIES.items()}
+SERIES_SUB = {"sogong": "소상공인 인터뷰", "nongsik": "농식품 현장", "yutong": "유통 현장", "restart": "도전·전환 인터뷰", "hilltalk": "전문가·리더 대담"}  # 쉬운 이름
+SERIES_BY_NAME = {**{v[0]: k for k, v in SERIES.items()}, **{v: k for k, v in SERIES_SUB.items()}}
 COLUMN_HEADER = "/static/column-header-sisun.jpg"
 
 def esc(s): return html.escape(str(s), quote=True)
@@ -463,7 +464,7 @@ def build():
         sa = [a for a in arts if a.get("series") == sk]
         lst = "".join(row(a) for a in sa) or f'<li class="empty"><b>준비 중입니다</b><span>{sname} 첫 이야기를 준비하고 있습니다. 곧 찾아뵙겠습니다.</span></li>'
         body = f"""<div class="cols"><div class="mainc"><p class="crumb"><a href="/">홈</a> &gt; <a href="/section/{ssec}/">{SECTIONS[ssec]}</a> &gt; <b>{sname}</b></p>
-<h1 class="sech">{sname}<small>총 {len(sa)}건</small></h1>{series_links(ssec, arts, sk)}<p class="secintro">{esc(sintro)}</p><ul class="rows list">{lst}</ul></div>{sidebar(arts)}</div>"""
+<h1 class="sech">{sname}<small>{SERIES_SUB.get(sk, "")} · 총 {len(sa)}건</small></h1>{series_links(ssec, arts, sk)}<p class="secintro">{esc(sintro)}</p><ul class="rows list">{lst}</ul></div>{sidebar(arts)}</div>"""
         write(f"/series/{sk}/", page(sname, body, url=f"/series/{sk}/", active=ssec, arts=arts, keywords=f"뉴스더힐,{sname},{SECTIONS[ssec]}"))
     for old, target in (("distribution", "food"), ("market", "food"), ("editorial", "opinion"), ("column", "opinion"), ("people", "interview")):
         url = f"/section/{target}/"
