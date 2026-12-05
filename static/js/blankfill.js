@@ -17,6 +17,8 @@
   var state = { rects: 0, blanks: [], merged: false, placed: [] };
   window.__blankfill = state;
 
+  // 한 화면(페이지)에 1개만 낼 광고주 — 같은 광고주의 다른 배너는 그 한 칸 안에서만 번갈아 보임 (교수님 2026-12-05)
+  function onePer(b) { return ((cfg && cfg.one_per_page) || []).indexOf(b.advertiser) >= 0; }
   function log() { if (DEBUG && window.console) console.log.apply(console, ["[blankfill]"].concat([].slice.call(arguments))); }
 
   /* ---------- 1단계: 구성요소 위치·크기 ---------- */
@@ -141,13 +143,14 @@
     for (var i = 0; i < cands.length; i++) {
       var c = cands[i];
       if (used[c.b.id] || window.__bfUsed[c.b.id] || y + c.h > blank.y + blank.h) continue;
+      if (onePer(c.b) && window.__bfAdv[c.b.advertiser]) continue;
       if (blank.el && out.length) break;
       if (blank.el && (c.w !== blank.w || c.h !== blank.h)) continue;   // 예약칸은 크기 정확히 일치
       var mw = document.querySelector("main.wrap");
       var bx = (state.merged && blank.side === "right" && mw) ? mw.getBoundingClientRect().right + scrollX + GAP   // 병합 줄기는 본문 칸 바로 옆(오른쪽 끝이 머리 영역 검색창 끝과 맞음)
         : blank.x + (blank.w - c.w) / 2;
       out.push({ x: bx, y: y, c: c, el: blank.el, rest: cands.filter(function (o) { return o !== c; }) });
-      used[c.b.id] = 1; window.__bfUsed[c.b.id] = 1; y += c.h + GAP * 2;
+      used[c.b.id] = 1; window.__bfUsed[c.b.id] = 1; if (onePer(c.b)) window.__bfAdv[c.b.advertiser] = 1; y += c.h + GAP * 2;
     }
     return out;
   }
@@ -162,7 +165,11 @@
     fill(a, slot.c);
     document.body.appendChild(a);
     // 후보가 더 있으면 일정 시간마다 순차 표시(로테이션)
-    var pool = [slot.c].concat(slot.rest.filter(function (o) { return o.w === slot.c.w && o.h === slot.c.h; }));
+    var pool = [slot.c].concat(slot.rest.filter(function (o) {
+      if (o.w !== slot.c.w || o.h !== slot.c.h) return false;
+      var a1 = onePer(slot.c.b), a2 = onePer(o.b);
+      return a1 ? o.b.advertiser === slot.c.b.advertiser : !a2;   // 1개 제한 광고주는 자기 칸 안에서만 교대
+    }));
     var entry = { id: slot.c.b.id, x: Math.round(slot.x), y: Math.round(slot.y), w: slot.c.w, h: slot.c.h, score: +slot.c.score.toFixed(3) };
     state.placed.push(entry);
     if (pool.length > 1) timers.push(setInterval(function () {
@@ -203,7 +210,7 @@
   function run() {
     reset();
     if (closed || !cfg) { hideEmptySlots(); return; }
-    window.__bfUsed = {};
+    window.__bfUsed = {}; window.__bfAdv = {};
     var narrow = window.innerWidth < 1024;                    // 모바일: 여백 줄기 없음 → 본문 예약칸만
     var blanks = scan(measure());
     if (narrow) blanks = blanks.filter(function (b) { return b.el; });
@@ -213,7 +220,8 @@
         .map(function (b) { if (b.side === "right") { b.w = Math.min(b.w, state.merged.strip); b.small = b.w < (cfg.min_blank || { w: 120 }).w; } return b; });
     }
     state.blanks = blanks;
-    blanks.filter(function (b) { return !b.small; }).sort(function (a, b) { return (b.el ? 1 : 0) - (a.el ? 1 : 0); }).forEach(function (b) {
+    // PC는 오른쪽 줄기 먼저(낭만클럽이 줄기 맨 위), 모바일은 본문 칸 먼저
+    blanks.filter(function (b) { return !b.small; }).sort(function (a, b) { return narrow ? (b.el ? 1 : 0) - (a.el ? 1 : 0) : (a.el ? 1 : 0) - (b.el ? 1 : 0); }).forEach(function (b) {
       split(b, candidates(b)).forEach(function (s) { slots.push(render(s)); });
     });
     if (DEBUG) blanks.forEach(function (b) {

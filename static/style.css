@@ -241,3 +241,18 @@ html.menu-open .gnb .wrap{flex-wrap:wrap}
 /* 카드뉴스(세로 4:5) 본문 폭 제한(10/28) */
 .body img[src*="-cn"]{max-width:560px;width:100%;display:block;margin:0 auto}
 .body img[src*="-poster"]{max-width:480px;width:100%;display:block;margin:0 auto}
+
+/* 모바일 주메뉴: 한 줄 가로 스크롤(교수님 2026-12-05). 전체메뉴(≡)를 누르면 예전처럼 여러 줄로 펼침 */
+@media(max-width:767px){
+.gnb{position:relative}
+.gnb .wrap{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;padding:0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding:0 24px}
+.gnb .wrap::-webkit-scrollbar{display:none}
+.gnb a{flex:none;padding:0 13px;font-size:15px;line-height:44px;text-align:left;letter-spacing:-.02em}
+.gnb:after{content:"";position:absolute;right:0;top:0;bottom:1px;width:28px;pointer-events:none;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+html.menu-open .gnb .wrap{flex-wrap:wrap}
+html.menu-open .gnb:after{display:none}
+}
+.gnb a:focus-visible{outline:2px solid var(--g);outline-offset:-3px}
+/* 사진 없는 줄(같은 사진 중복 제거 포함)은 한 칸으로, 코너 이름표는 글자 폭만큼만 (2026-12-05) */
+.row.nothumb a,.list .row.nothumb a,.rel .row.nothumb a{grid-template-columns:1fr}
+.row .okick{justify-self:start}
