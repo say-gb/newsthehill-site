@@ -120,12 +120,18 @@
     var n = kws.filter(function (k) { return text.indexOf(k) >= 0; }).length;
     return n / kws.length;
   }
+  // 12/05 교수님: follow_paths(교수님 칼럼 /articles/kj-)는 PC에서만 /articles/ 제외를 무시하고, 따라오는 세로 광고 1개만 둔다
+  function followMode() {
+    return !!cfg && window.innerWidth >= MIN_VIEW && (cfg.follow_paths || []).some(function (p) { return location.pathname.indexOf(p) === 0; });
+  }
   function candidates(blank) {
+    var follow = followMode();
     var today = new Date().toISOString().slice(0, 10), x = cfg.x == null ? 0.5 : cfg.x;
     var B = pageKeywords(), A = personalKeywords();
     return cfg.banners.filter(function (b) {
       var excluded = (b.exclude_paths || []).some(function (path) { return location.pathname.indexOf(path) === 0; });
-      if (b.active === false || excluded || (b.advertiser === "낭만클럽" && location.pathname.indexOf("/articles/") === 0)) return false;
+      if (follow) excluded = false;
+      if (b.active === false || excluded || (!follow && b.advertiser === "낭만클럽" && location.pathname.indexOf("/articles/") === 0)) return false;
       return (!b.start || b.start <= today) && (!b.end || b.end >= today);
     }).map(function (b) {
       var scale = blank.el ? 1 : Math.min(1, (blank.w - GAP * 2) / b.w);        // 폭이 조금 모자라면 비율 축소
@@ -187,6 +193,34 @@
     a.querySelector("button").onclick = function () { sessionStorage.setItem("nth_bf_closed", "1"); closed = true; run(); };
   }
 
+  /* 따라오는 세로 광고: 본문 끝(바닥글 앞)까지 이어지는 칸을 만들고, 그 안에서 position:sticky로 따라 내려온다 */
+  function follow(blanks) {
+    var b = blanks.filter(function (x) { return x.side === "right" && !x.small; })[0];
+    var ft = document.querySelector("footer"), mw = document.querySelector("main.wrap");
+    if (!b || !ft || !mw) return;
+    var all = candidates({ w: b.w, h: 99999 }).filter(function (o) { return o.b.w === 160 && o.b.h === 600; });
+    var c = all[0];
+    if (!c) return;
+    var top = b.y + GAP, bottom = ft.getBoundingClientRect().top + scrollY - GAP;
+    if (bottom - top < c.h) return;
+    var x = state.merged ? mw.getBoundingClientRect().right + scrollX + GAP : b.x + (b.w - c.w) / 2;
+    var rail = document.createElement("div");
+    rail.className = "nth-blank-slot nth-follow-rail";
+    rail.style.cssText = "position:absolute;left:" + Math.round(x) + "px;top:" + Math.round(top) + "px;width:" + c.w + "px;height:" + Math.round(bottom - top) + "px;z-index:3";
+    var a = document.createElement("aside");
+    a.className = "nth-follow";
+    a.style.cssText = "position:-webkit-sticky;position:sticky;top:16px";
+    fill(a, c);
+    rail.appendChild(a); document.body.appendChild(rail); slots.push(rail);
+    var pool = all.filter(function (o) { return o.b.advertiser === c.b.advertiser; });   // 같은 광고주 배너끼리만 번갈아
+    var entry = { id: c.b.id, slot: "follow", w: c.w, h: c.h, score: +c.score.toFixed(3) };
+    state.placed.push(entry);
+    if (pool.length > 1) timers.push(setInterval(function () {
+      var k = pool.findIndex(function (o) { return o.b.id === entry.id; }), next = pool[(k + 1) % pool.length];
+      fill(a, next); entry.id = next.b.id;
+    }, (cfg.rotate_sec || 30) * 1000));
+  }
+
   function reset() {
     slots.forEach(function (s) { s.remove(); }); slots = [];
     timers.forEach(clearInterval); timers = [];
@@ -214,6 +248,7 @@
         .map(function (b) { if (b.side === "right") { b.w = Math.min(b.w, state.merged.strip); b.small = b.w < (cfg.min_blank || { w: 120 }).w; } return b; });
     }
     state.blanks = blanks;
+    if (followMode()) { follow(blanks); hideEmptySlots(); return; }
     // PC는 옆 줄기(첫 화면 오른쪽)를 먼저 채우고, 모바일은 본문 예약칸만 — 낭만클럽이 첫 화면에 한 번만 보이게(12/05)
     blanks.filter(function (b) { return !b.small; }).sort(function (a, b) { return (a.el ? 1 : 0) - (b.el ? 1 : 0); }).forEach(function (b) {
       split(b, candidates(b)).forEach(function (s) { slots.push(render(s)); });
