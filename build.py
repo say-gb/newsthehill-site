@@ -199,10 +199,12 @@ fetch('https://api.open-meteo.com/v1/forecast?latitude=37.48&longitude=127.14&cu
 document.querySelectorAll('.fs button').forEach(function(b){b.onclick=function(){var x=document.querySelector('.body');var s=parseFloat(getComputedStyle(x).fontSize)+(b.dataset.d==='+'?1:-1);x.style.fontSize=Math.max(14,Math.min(24,s))+'px'}});
 var f=document.querySelector('.srch');if(f)f.addEventListener('submit',function(e){var i=f.querySelector('input[name=q]');if(getComputedStyle(i).display==='none'||!i.value){e.preventDefault();f.classList.add('open');i.focus()}});
 var h=document.querySelector('.ham');if(h)h.onclick=function(){document.documentElement.classList.toggle('menu-open')};})();
-</script><script src="/static/js/blankfill.js" data-banners="/static/banners/banners.json" defer></script><script src="/static/js/ticker.js" defer></script>"""
+</script><script src="/static/js/blankfill.js?v=__BFV__" data-banners="/static/banners/banners.json?v=__BJV__" defer></script><script src="/static/js/ticker.js?v=__TKV__" defer></script>"""
 
 import hashlib as _h
 CSSV = _h.md5((ROOT / "static/style.css").read_bytes()).hexdigest()[:8]  # 스타일 바꾸면 브라우저가 새로 받게
+_v = lambda f: _h.md5((ROOT / f).read_bytes()).hexdigest()[:8]
+SCRIPT = SCRIPT.replace("__BFV__", _v("static/js/blankfill.js")).replace("__BJV__", _v("static/banners/banners.json")).replace("__TKV__", _v("static/js/ticker.js"))  # 12/06: 광고 스크립트·설정도 바뀌면 브라우저가 새로 받게(옛 파일이 캐시에 남아 새 광고가 안 보이던 문제)
 
 # 검색엔진 소유 확인 태그 (구글 서치콘솔 kj@abanable.com 계정, 2026-10-27). 네이버 서치어드바이저(https://newsthehill.com) 2026-10-27 추가.
 SITE_VERIFY = {
