@@ -473,10 +473,12 @@ def build():
         body = f"""<div class="cols"><div class="mainc"><p class="crumb"><a href="/">홈</a> &gt; <a href="/section/{ssec}/">{SECTIONS[ssec]}</a> &gt; <b>{sname}</b></p>
 <h1 class="sech">{sname}<small>{SERIES_SUB.get(sk, "")} · 총 {len(sa)}건</small></h1>{series_links(ssec, arts, sk)}<p class="secintro">{esc(sintro)}</p><ul class="rows list">{lst}</ul></div>{sidebar(arts)}</div>"""
         write(f"/series/{sk}/", page(sname, body, url=f"/series/{sk}/", active=ssec, arts=arts, keywords=f"뉴스더힐,{sname},{SECTIONS[ssec]}"))
+    # 옛 섹션 주소: noindex 없이 즉시 이동(meta refresh 0 + canonical). 구글은 이를 영구 이동으로 처리해
+    # 서치콘솔에 'noindex 제외' 대신 '리디렉션 페이지'로 분류하고 평가를 새 섹션으로 넘긴다.
     for old, target in (("distribution", "food"), ("market", "food"), ("editorial", "opinion"), ("column", "opinion"), ("people", "interview")):
         url = f"/section/{target}/"
         name = SECTIONS[target]
-        write(f"/section/{old}/", f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={url}"><link rel="canonical" href="{SITE}{url}"><title>{name} - 뉴스더힐</title><script>location.replace("{url}" + location.search + location.hash)</script></head><body><a href="{url}">{name} 섹션으로 이동</a></body></html>')
+        write(f"/section/{old}/", f'<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={url}"><link rel="canonical" href="{SITE}{url}"><title>{name} - 뉴스더힐</title><script>location.replace("{url}" + location.search + location.hash)</script></head><body><a href="{url}">{name} 섹션으로 이동</a></body></html>')
     # ── 기사
     for a in arts:
         same = [x for x in arts if x["section"] == a["section"] and x is not a][:6]
