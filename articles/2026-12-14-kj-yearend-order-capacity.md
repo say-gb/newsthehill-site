@@ -8,7 +8,6 @@ date: 2026-12-14
 slug: kj-yearend-order-capacity
 column: true
 time: 09:00
-draft: true
 ---
 
 ![최경집 교수의 시선](/static/column-header-sisun.jpg)
