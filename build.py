@@ -211,6 +211,17 @@ SITE_VERIFY = {
     "google-site-verification": "X54i-CIF1cEqhm-KWgoIELRfcwUH5u2ttQG_TsMs68Y",
     "naver-site-verification": "81d5f1c4ebf7bc5215d2900d19f9b066cbd5dc90",
 }
+# GA4(Google Analytics 4) 측정 태그. 공통 head(page())와 404 페이지에 한 번씩 넣는다. 측정 ID는 공개값.
+GA4_TAG = """
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5TNZ49978M"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-5TNZ49978M');
+</script>"""
 VERIFY = "".join(f'<meta name="{k}" content="{v}">' for k, v in SITE_VERIFY.items() if v)
 
 
@@ -226,7 +237,7 @@ def page(title, body, desc=TAGLINE, url="/", image="/static/og-default.jpg", act
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
-<link rel="alternate" type="application/rss+xml" title="{NAME}" href="/rss.xml"><link rel="stylesheet" href="/static/style.css?v={CSSV}"><link rel="stylesheet" href="/static/css/motion.css">
+<link rel="alternate" type="application/rss+xml" title="{NAME}" href="/rss.xml"><link rel="stylesheet" href="/static/style.css?v={CSSV}"><link rel="stylesheet" href="/static/css/motion.css">{GA4_TAG}
 </head><body>
 {header(active, arts)}
 <main class="wrap">{body}</main>
@@ -520,7 +531,7 @@ def build():
     (DIST / "404.html").write_text(f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>페이지를 찾을 수 없습니다 - {NAME}</title>
 <script>(function(){{var m={json.dumps(oldmap, separators=(",", ":"))};var p=location.pathname.toLowerCase();var n=(location.search.match(/[?&]newsno=(\\d+)/i)||[])[1];
 if(n&&m[n]){{location.replace(m[n]);return;}}if(p.indexOf("/front")===0){{location.replace("/");}}}})();</script>
-<style>body{{font-family:"Noto Sans KR",sans-serif;text-align:center;padding:80px 16px;color:#1F211C;background:#fff}}a{{color:#2F5E35}}</style></head>
+<style>body{{font-family:"Noto Sans KR",sans-serif;text-align:center;padding:80px 16px;color:#1F211C;background:#fff}}a{{color:#2F5E35}}</style>{GA4_TAG}</head>
 <body><h1>페이지를 찾을 수 없습니다</h1><p>주소가 바뀌었거나 삭제된 기사입니다.</p><p><a href="/">뉴스더힐 첫 화면으로 가기</a></p></body></html>''', encoding="utf-8")
     print(f"built {len(arts)} articles → {DIST} (옛 주소 연결 {len(oldmap)}건)")
 
