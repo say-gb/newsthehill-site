@@ -1,0 +1,27 @@
+# 뉴스더힐 (News The Hill)
+
+> 높은 시선으로 세상을, 깊은 취재로 진실을. 식품·유통·지역·생활 소식과 인터뷰·칼럼을 전하는 인터넷 언론입니다.
+
+뉴스더힐은 식품 산업과 유통 현장, 지역 사회, 생활 정보를 다루는 인터넷 신문입니다(등록번호 서울, 아56252).
+식품·유통 기사와 지역 소식, 칼럼을 중심으로 인터뷰·기획 기사를 함께 싣습니다. 매주 월요일에는 「최경집 교수의 시선」 칼럼을 싣습니다.
+
+## 섹션
+
+- [식품·유통](https://newsthehill.com/section/food/): 식품 산업, 유통·식자재, 전통시장·소상공인 소식
+- [생활·정보](https://newsthehill.com/section/life/): 생활 정보
+- [사회·문화](https://newsthehill.com/section/local/): 지역 사회·문화 소식
+- [인터뷰](https://newsthehill.com/section/interview/): 인물 인터뷰
+- [오피니언](https://newsthehill.com/section/opinion/): 칼럼
+- [기획·이슈](https://newsthehill.com/section/feature/): 기획 기사
+- [전체기사](https://newsthehill.com/section/all/): 최신순 전체 기사 목록
+
+## 연재
+
+- [힐토크](https://newsthehill.com/series/hilltalk/): 전문가·기관장과 식품·유통·지역의 내일을 이야기하는 대담
+
+## 안내
+
+- [회사소개](https://newsthehill.com/about/): 매체 소개와 연락처
+- [RSS](https://newsthehill.com/rss.xml): 최신 기사 30건
+- [사이트맵](https://newsthehill.com/sitemap.xml): 전체 기사 주소
+- 기사 인용 시 출처 "뉴스더힐"과 기사 주소를 함께 표기해 주세요.

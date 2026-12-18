@@ -16,6 +16,8 @@ NO_CNAME = os.environ.get("NO_CNAME") == "1" or BASE != "/"
 SITE = "https://newsthehill.com"
 NAME = "뉴스더힐"
 TAGLINE = "높은 시선으로 세상을, 깊은 취재로 진실을"
+# 홈 meta description·og:description (2026-12-18 교수님 SEO·GEO 정비 요청: 분야가 드러나게)
+HOME_DESC = "높은 시선으로 세상을, 깊은 취재로 진실을. 식품·유통·지역·생활 소식과 인터뷰·칼럼을 전하는 인터넷 언론 뉴스더힐입니다."
 SECTIONS = {  # slug: 이름 (하단 탭 순서)
     "food": "식품·유통", "life": "생활·정보", "local": "사회·문화",
     "interview": "인터뷰", "opinion": "오피니언", "feature": "기획·이슈",
@@ -222,10 +224,23 @@ GA4_TAG = """
 
   gtag('config', 'G-5TNZ49978M');
 </script>"""
+# 홈 head용 언론사 구조화 데이터(NewsMediaOrganization). 기사 페이지 NewsArticle JSON-LD와 같은 방식(json.dumps, ensure_ascii=False).
+# 발행인·발행소·연락처는 사이트 하단 발행정보(FOOTER)와 같은 값만 쓴다. 2026-12-18 교수님 SEO·GEO 정비 요청.
+ORG_LD = json.dumps({
+    "@context": "https://schema.org", "@type": "NewsMediaOrganization",
+    "name": NAME, "alternateName": "News The Hill", "url": f"{SITE}/",
+    "logo": {"@type": "ImageObject", "url": f"{SITE}/static/logo/newsthehill-logo.jpg", "width": 1058, "height": 237},
+    "description": HOME_DESC, "slogan": TAGLINE,
+    "email": EMAIL, "telephone": "02-6951-5540", "faxNumber": "070-4009-3314",
+    "address": {"@type": "PostalAddress", "streetAddress": "위례광장로 199, 501-30호 (장지동, 성희프라자)", "addressLocality": "송파구", "addressRegion": "서울", "addressCountry": "KR"},
+    "identifier": {"@type": "PropertyValue", "name": "등록번호", "value": "서울, 아56252"},
+    "employee": {"@type": "Person", "name": "최만수", "jobTitle": "발행인·편집인"},
+    "masthead": f"{SITE}/about/",
+}, ensure_ascii=False)
 VERIFY = "".join(f'<meta name="{k}" content="{v}">' for k, v in SITE_VERIFY.items() if v)
 
 
-def page(title, body, desc=TAGLINE, url="/", image="/static/og-default.jpg", active="", ogtype="website", arts=(), keywords=""):
+def page(title, body, desc=TAGLINE, url="/", image="/static/og-default.jpg", active="", ogtype="website", arts=(), keywords="", head_extra=""):
     full = f"{title} - {NAME}" if title else f"{NAME} - {TAGLINE}"
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">{VERIFY}
@@ -237,7 +252,7 @@ def page(title, body, desc=TAGLINE, url="/", image="/static/og-default.jpg", act
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
-<link rel="alternate" type="application/rss+xml" title="{NAME}" href="/rss.xml"><link rel="stylesheet" href="/static/style.css?v={CSSV}"><link rel="stylesheet" href="/static/css/motion.css">{GA4_TAG}
+<link rel="alternate" type="application/rss+xml" title="{NAME}" href="/rss.xml"><link rel="stylesheet" href="/static/style.css?v={CSSV}"><link rel="stylesheet" href="/static/css/motion.css">{GA4_TAG}{head_extra}
 </head><body>
 {header(active, arts)}
 <main class="wrap">{body}</main>
@@ -438,7 +453,7 @@ def ticker_excluded_urls(arts):
 def build():
     if DIST.exists(): shutil.rmtree(DIST)
     shutil.copytree(ROOT / "static", DIST / "static")
-    for f in ("robots.txt",) + (() if NO_CNAME else ("CNAME",)): shutil.copy(ROOT / f, DIST / f)
+    for f in ("robots.txt", "llms.txt") + (() if NO_CNAME else ("CNAME",)): shutil.copy(ROOT / f, DIST / f)
     shutil.copy(ROOT / "static/favicon.ico", DIST / "favicon.ico")
     arts = load()
     make_thumbs(arts)
@@ -469,7 +484,7 @@ def build():
     strip = f'<section class="h-photo">{boxh("포토뉴스")}<div>' + "".join(f'<a href="{a["url"]}">{thumb(a)}<span>{esc(a["title"])}</span></a>' for a in photos) + "</div></section>"
     more = f'<section class="h-more">{boxh("뉴스 더보기", "/section/all/")}<ul class="rows">{"".join(row(a) for a in selected["more"])}</ul></section>'
     body = f'<div class="home home2">{top}{latest}{colbox(arts, picked=(selected["colbox_main"], selected["colbox_others"]))}{hlist}{box}<div class="h-secs">{blocks}</div><div class="h-side">{rank(arts, picked=selected["rank_top"])}{ADSLOT}{columnists(arts, picked=selected["columnists_last"])}</div>{strip}</div>'
-    write("/", page("", body, arts=arts, keywords="뉴스더힐,식품,유통,전통시장,소상공인,칼럼"))
+    write("/", page("", body, desc=HOME_DESC, arts=arts, keywords="뉴스더힐,식품,유통,전통시장,소상공인,칼럼", head_extra=f'\n<script type="application/ld+json">{ORG_LD}</script>'))
     # ── 섹션 (+ 전체기사)
     for k, v in list(SECTIONS.items()) + [("all", "전체기사")]:
         sa = arts if k == "all" else [a for a in arts if a["section"] == k]
