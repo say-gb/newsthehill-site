@@ -8,7 +8,6 @@ date: 2026-12-21
 slug: kj-supply-price-linkage
 column: true
 time: 09:00
-draft: true
 ---
 
 ![최경집 교수의 시선](/static/column-header-sisun.jpg)
