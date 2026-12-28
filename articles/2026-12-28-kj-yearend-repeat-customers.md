@@ -8,7 +8,6 @@ date: 2026-12-28
 slug: kj-yearend-repeat-customers
 column: true
 time: 09:00
-draft: true
 ---
 
 ![최경집 교수의 시선](/static/column-header-sisun.jpg)
