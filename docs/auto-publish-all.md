@@ -18,17 +18,17 @@
 - 필자 `author: 뉴스더힐 편집국`(칼럼은 필자명: `박현 손해사정사`, `단지팀장(백효연)`). `time`은 실제 게시 시각(현재보다 뒤로 두지 않음). slug 번호는 그날 마지막 번호 다음부터 출처 순서대로 이어서 붙인다.
 - 세 출처 사이 같은 소식(예: 송파구와 경기도가 같은 행사)이 있으면 한 건만 쓴다. `articles/`에 이미 있는 내용은 쓰지 않는다.
 - 한 회차 전체 최대 12건. 넘치면 식품 안전(회수) → 송파구 → 식품·유통 → 뉴스와이어 → 경기도 순으로 우선.
-- Claude in Chrome은 "되면 쓰는" 선택 사항. 없으면 각 문서의 브라우저 없는 방법(Gmail 커넥터, WebFetch, 자체 카드 docs/news-card-style.md)으로 진행하고, 원문 그대로 확인 못 한 문장은 인용하지 않는다. 식약처 PDF를 못 읽으면 그 건은 건너뛴다.
+- Claude in Chrome은 "되면 쓰는" 선택 사항. 없으면 각 문서의 브라우저 없는 방법(Gmail 커넥터, WebFetch, 사진은 docs/article-photos.md)으로 진행하고, 원문 그대로 확인 못 한 문장은 인용하지 않는다. 식약처 PDF를 못 읽으면 그 건은 건너뛴다.
 - 한 출처에서 막혀도(사이트 접속 실패 등) 나머지 출처는 계속한다. 막힌 출처는 보고에 적는다.
 - 검증에서 판단이 서지 않는 건은 게시하지 않는다(`draft: true`로만 올리고 보고).
 
 ## 2. 보고 (한국어 존댓말, "교수님" 호칭, 짧게)
-출처별로 한 줄씩(칼럼을 올렸으면 한 줄 추가): 게시한 기사 제목·이미지 종류(제공 사진/Canva 카드/자체 카드·사진 교체 대기), 건너뛴 것과 이유. 세 출처 모두 새 자료가 없으면 "새 보도자료 없음" 한 줄.
+출처별로 한 줄씩(칼럼을 올렸으면 한 줄 추가): 게시한 기사 제목·이미지 종류(제공 사진/자료사진/없음), 건너뛴 것과 이유. 세 출처 모두 새 자료가 없으면 "새 보도자료 없음" 한 줄.
 
 ## 3. 클라우드에서 출처 읽는 법 (2026-10-30 확인)
 - 허용 도메인(mafra.go.kr, mfds.go.kr, korea.kr, gnews.gg.go.kr)은 교수님이 10/30 claude.ai 설정에 추가했다.
 - 11/13: gnews.gg.go.kr은 `curl`에 429(요청 제한)가 돌아왔다. 우회(헤더 바꾸기 등)는 하지 않는다.
 - 그래도 클라우드 `curl`로는 mafra.go.kr·mfds.go.kr·gnews.gg.go.kr 접속이 끊긴다(connection reset). **korea.kr은 된다.**
 - 식품·유통: 정책브리핑 목록 `https://www.korea.kr/briefing/pressReleaseList.do?pageIndex=N`(1~12쪽)에서 농식품부·식약처 글을 고르고, 글 페이지의 `/common/download.do?fileId=…&tblKey=GMN`로 PDF를 받아 `pdftotext -layout`으로 읽는다. 농식품부 사진 zip도 같은 방법으로 받는다. PDF 첫 줄 보도시점(엠바고) 확인.
-- 경기도: gnews는 WebFetch(web-fetch 에이전트)로만 읽힌다. 목록·상세가 SERVER_ERROR로 자주 실패하니 읽힌 글만 쓴다. 본문 이미지(.webp)는 클라우드에서 못 받으므로 자체 카드를 쓴다.
+- 경기도: gnews는 WebFetch(web-fetch 에이전트)로만 읽힌다. 목록·상세가 SERVER_ERROR로 자주 실패하니 읽힌 글만 쓴다. 본문 이미지(.webp)는 클라우드에서 못 받으므로 docs/article-photos.md 순서로 자료사진을 쓴다.
 - 뉴스와이어(2026-12-05): newswire.co.kr·www·api·file.newswire.co.kr를 Default 환경 허용 목록에 추가했다. 클라우드 `curl`로 RSS·기사·사진 모두 받아진다.
